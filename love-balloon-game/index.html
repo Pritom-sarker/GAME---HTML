@@ -1,0 +1,246 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <meta name="theme-color" content="#f9a8d4">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <title>Ava Balloon Challenge 🎈</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <!-- ======================================================
+       START SCREEN
+  ======================================================= -->
+  <div id="start-screen" class="screen active">
+    <div class="floating-bg" aria-hidden="true">
+      <span class="bg-emoji" style="--i:0">🎈</span>
+      <span class="bg-emoji" style="--i:1">💙</span>
+      <span class="bg-emoji" style="--i:2">✨</span>
+      <span class="bg-emoji" style="--i:3">🎈</span>
+      <span class="bg-emoji" style="--i:4">💜</span>
+      <span class="bg-emoji" style="--i:5">🎈</span>
+    </div>
+
+    <div class="start-scroll-wrap">
+      <div class="start-card glass-card">
+
+        <!-- Title section -->
+        <div class="title-balloon" aria-hidden="true">🎈</div>
+        <h1 class="game-title">Ava Balloon<br>Challenge</h1>
+        <div class="dedication-badge">💙 This game is dedicated to Ava</div>
+
+        <!-- Name input -->
+        <div class="input-group">
+          <label for="player-name">What's your name?</label>
+          <input
+            type="text"
+            id="player-name"
+            placeholder="Type your name here…"
+            maxlength="20"
+            autocomplete="off"
+            spellcheck="false"
+          />
+        </div>
+
+        <button id="start-btn" class="btn btn-primary">
+          <span>Let's Play</span><span class="btn-icon">🎈</span>
+        </button>
+
+        <div class="camera-note-box">
+          <p>📷 Camera access required for hand tracking.</p>
+          <p>🎯 Each round you'll be told which <strong>color</strong> to blast.</p>
+          <p>❌ Avoid every other color — wrong hits cost points!</p>
+          <p>☝️ Use your <strong>index finger</strong> as the blaster.</p>
+        </div>
+
+        <!-- Section divider -->
+        <div class="section-divider"></div>
+
+        <!-- Developer info -->
+        <div class="dev-section">
+          <div class="dev-header">
+            <span aria-hidden="true">👨‍💻</span>
+            <span class="dev-label-text">Developer</span>
+          </div>
+          <div class="dev-name">Pritom Sarkar</div>
+          <div class="dev-tags">
+            <span class="dev-tag">MSc CS @ Lakehead University</span>
+            <span class="dev-tag">Data Scientist</span>
+            <span class="dev-tag">Python · JS · ML</span>
+          </div>
+          <p class="dev-bio">
+            MSc Computer Science student at Lakehead University.
+            Data Scientist and Data Engineering enthusiast.
+            Experienced in Python, JavaScript, Machine Learning,
+            Data Analytics, Automation, and Trading Bot Development.
+          </p>
+        </div>
+
+        <!-- Footer inside card -->
+        <div class="start-footer">
+          © 2026 Pritom Sarkar. All rights reserved.
+        </div>
+
+      </div>
+    </div>
+  </div>
+
+  <!-- ======================================================
+       LOADING SCREEN
+  ======================================================= -->
+  <div id="loading-screen" class="screen">
+    <div class="loading-card glass-card">
+      <div class="loading-balloon" aria-hidden="true">🎈</div>
+      <h2>Getting ready…</h2>
+      <div class="progress-bar" role="progressbar" aria-valuemin="0" aria-valuemax="100">
+        <div id="progress-fill" class="progress-fill"></div>
+      </div>
+      <p id="loading-text">Requesting camera access…</p>
+    </div>
+  </div>
+
+  <!-- ======================================================
+       GAME SCREEN
+  ======================================================= -->
+  <div id="game-screen" class="screen">
+    <video id="webcam" autoplay muted playsinline></video>
+    <canvas id="game-canvas"></canvas>
+
+    <!-- Top HUD -->
+    <div id="game-hud" aria-live="polite">
+      <div class="hud-pill">
+        <span class="hud-label">RND</span>
+        <span id="level-display" class="hud-value">1/5</span>
+      </div>
+      <span id="player-hud-name" class="hud-name"></span>
+      <div class="hud-pill">
+        <span class="hud-label">PTS</span>
+        <span id="score-display" class="hud-value">0</span>
+      </div>
+    </div>
+
+    <!-- Persistent target-color announce bar -->
+    <div id="target-announce" class="target-announce hidden" aria-live="polite">
+      <span aria-hidden="true">🎯</span>
+      <span>Blast</span>
+      <span id="target-color-text" class="target-color-text">PINK</span>
+      <span>balloons</span>
+    </div>
+
+    <!-- Bottom bar: remaining targets + wrong hits -->
+    <div id="game-bottom-bar">
+      <span>🎈 <b id="targets-left-display">0</b> left</span>
+      <span class="bar-sep">│</span>
+      <span>❌ <b id="wrong-display">0</b> wrong</span>
+    </div>
+
+    <!-- Instruction banner (fades out) -->
+    <div id="instruction-banner" class="instruction-banner" aria-live="polite">
+      <span id="instruction-text">Show your hand to the camera!</span>
+    </div>
+
+    <!-- No-hand warning -->
+    <div id="no-hand-warning" class="no-hand-warning hidden" aria-live="polite">
+      ✋ Show your hand to the camera
+    </div>
+
+    <!-- Screen flash on wrong hit -->
+    <div id="flash-overlay" class="flash-overlay"></div>
+
+    <!-- Wrong-color balloon toast -->
+    <div id="wrong-warning" class="wrong-warning hidden" aria-live="assertive"></div>
+  </div>
+
+  <!-- ======================================================
+       QUIZ MODAL
+  ======================================================= -->
+  <div id="quiz-overlay" class="overlay hidden" role="dialog" aria-modal="true" aria-labelledby="quiz-question">
+    <div id="quiz-modal" class="modal glass-card">
+      <div class="quiz-catch-msg">
+        <span aria-hidden="true">🎉</span>
+        <span>Round Complete!</span>
+      </div>
+      <div class="quiz-meta">
+        Question <span id="quiz-num">1</span> of 5
+      </div>
+      <p id="quiz-question" class="question-text"></p>
+      <div id="quiz-options" class="options-grid"></div>
+      <div id="quiz-feedback" class="quiz-feedback hidden" aria-live="polite"></div>
+    </div>
+  </div>
+
+  <!-- ======================================================
+       END SCREEN
+  ======================================================= -->
+  <div id="end-screen" class="screen">
+    <div class="floating-bg" aria-hidden="true">
+      <span class="bg-emoji" style="--i:0">🎈</span>
+      <span class="bg-emoji" style="--i:1">💙</span>
+      <span class="bg-emoji" style="--i:2">✨</span>
+      <span class="bg-emoji" style="--i:3">🎉</span>
+    </div>
+
+    <div class="end-scroll-wrap">
+      <div class="end-card glass-card">
+        <div class="end-confetti" aria-hidden="true">🎉 ✨ 💙 🎈</div>
+        <h1 class="end-title">You Did It!</h1>
+        <p id="end-player-name" class="end-player-name"></p>
+
+        <!-- Big percentage highlight -->
+        <div class="percentage-display">
+          <span class="pct-label">You know Ava</span>
+          <span id="end-percentage" class="pct-number">0%</span>
+        </div>
+
+        <!-- 2×2 stats grid -->
+        <div class="stats-grid">
+          <div class="stat-card">
+            <span class="stat-icon" aria-hidden="true">🎯</span>
+            <span id="end-correct-blasts" class="stat-number">0</span>
+            <span class="stat-label">Correct<br>Blasts</span>
+          </div>
+          <div class="stat-card stat-card--warn">
+            <span class="stat-icon" aria-hidden="true">❌</span>
+            <span id="end-wrong-blasts" class="stat-number">0</span>
+            <span class="stat-label">Wrong<br>Blasts</span>
+          </div>
+          <div class="stat-card">
+            <span class="stat-icon" aria-hidden="true">⭐</span>
+            <span id="end-score" class="stat-number">0</span>
+            <span class="stat-label">Quiz<br>Score</span>
+          </div>
+          <div class="stat-card">
+            <span class="stat-icon" aria-hidden="true">✅</span>
+            <span id="end-correct" class="stat-number">0/0</span>
+            <span class="stat-label">Correct<br>Answers</span>
+          </div>
+        </div>
+
+        <!-- Final dedication message -->
+        <div class="final-message-box">
+          <p id="final-message" class="final-message"></p>
+        </div>
+
+        <!-- Previous scores -->
+        <div id="history-section" class="history-section hidden">
+          <h4 class="history-title">Previous Scores</h4>
+          <div id="history-list"></div>
+        </div>
+
+        <button id="play-again-btn" class="btn btn-primary">
+          <span>Play Again</span><span class="btn-icon">🎈</span>
+        </button>
+
+        <div class="end-footer">© 2026 Pritom Sarkar. All rights reserved.</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MediaPipe Hands (CDN) -->
+  <script src="https://cdn.jsdelivr.net/npm/@mediapipe/hands@0.4.1646424915/hands.js" crossorigin="anonymous"></script>
+  <script src="script.js"></script>
+</body>
+</html>
